@@ -41,6 +41,7 @@ Nach jeder erfolgreichen Anmeldung werden neue Nachrichten im konfigurierten
 Postfach auf iCalendar-Anhänge (`.ics` oder `text/calendar`) geprüft. Ein
 UID-Cursor je Benutzer und Postfach verhindert erneutes Lesen bereits geprüfter
 Nachrichten; bei geänderter IMAP-UIDVALIDITY wird das Postfach erneut geprüft.
+Mit `debug => true` in `config.inc.php` werden Fehlerdetails zusätzlich auf der Seite angezeigt (immer auch im PHP-Error-Log).
 Der Import verändert keine Nachrichten oder Gelesen-Markierungen. Ein Importfehler
 wird angezeigt; bei der nächsten Anmeldung wird der Import fortgesetzt.
 

@@ -43,10 +43,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $client->connect();
             } catch (Throwable $e) {
                 $client = null;
+                $loginDetail = get_class($e) . ': ' . $e->getMessage();
+                error_log('IMAP login failed: ' . $loginDetail);
             }
         }
         if (!$client) {
-            $error = 'IMAP-Anmeldung fehlgeschlagen.';
+            $error = 'IMAP-Anmeldung fehlgeschlagen.'
+                . (!empty($config['debug']) && isset($loginDetail) ? ' [Debug] ' . $loginDetail : '');
         } else {
             session_regenerate_id(true);
             $_SESSION['user'] = $username;
@@ -58,10 +61,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ]);
                 importMailbox($db, $client, $config['imap_folder'], $username, $timezone);
             } catch (Throwable $e) {
-                error_log('Calendar import failed: ' . $e->getMessage());
-                $_SESSION['notice'] = 'Der E-Mail-Import ist fehlgeschlagen. Bitte später erneut anmelden.';
+                $detail = get_class($e) . ': ' . $e->getMessage() . ' (' . basename($e->getFile()) . ':' . $e->getLine() . ')';
+                error_log('Calendar import failed: ' . $detail . "\n" . $e->getTraceAsString());
+                $_SESSION['notice'] = 'Der E-Mail-Import ist fehlgeschlagen. Bitte später erneut anmelden.'
+                    . (!empty($config['debug']) ? ' [Debug] ' . $detail : '');
             } finally {
-                $client->disconnect();
+                try {
+                    $client->disconnect();
+                } catch (Throwable $e) {
+                    error_log('IMAP disconnect failed: ' . $e->getMessage());
+                }
             }
             header('Location: index.php');
             exit;

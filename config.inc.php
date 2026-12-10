@@ -3,6 +3,8 @@
 // IMAP settings for Webklex\PHPIMAP\ClientManager (same client as kdb);
 // username and password are supplied at login.
 return [
+    // Show exception details on login/import errors; set to false in production.
+    'debug' => true,
     'imap' => [
         'host' => 'mail.example.com',
         'port' => 993,
