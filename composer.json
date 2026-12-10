@@ -1,0 +1,11 @@
+{
+    "require": {
+        "php": ">=8.2",
+        "webklex/php-imap": "^6.0"
+    },
+    "config": {
+        "platform": {
+            "php": "8.2.0"
+        }
+    }
+}
