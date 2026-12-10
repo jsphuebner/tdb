@@ -74,6 +74,9 @@ function importMailbox(PDO $db, $client, string $folderPath, string $username, D
                 throw $e;
             }
         }
+        $statement = $db->prepare('INSERT INTO tdb_mailboxes (mailbox_key, uid_validity, last_uid)
+            VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE uid_validity = VALUES(uid_validity), last_uid = VALUES(last_uid)');
+        $statement->execute([$key, $uidValidity, $maxUid]);
     } finally {
         $unlock = $db->prepare('SELECT RELEASE_LOCK(?)');
         $unlock->execute([$lockName]);
