@@ -1,4 +1,7 @@
 <?php
+use Webklex\PHPIMAP\ClientManager;
+
+require __DIR__ . '/vendor/autoload.php';
 require __DIR__ . '/calendar.inc.php';
 require __DIR__ . '/mail.inc.php';
 $config = require __DIR__ . '/config.inc.php';
@@ -30,9 +33,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'login' && !isset($_SESSION['user'])) {
         $username = trim((string) ($_POST['username'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
-        $mailbox = $username !== '' && $password !== ''
-            ? @imap_open($config['imap_mailbox'], $username, $password, OP_READONLY, 1) : false;
-        if (!$mailbox) {
+        $client = null;
+        if ($username !== '' && $password !== '') {
+            try {
+                $client = (new ClientManager())->make($config['imap'] + [
+                    'username' => $username,
+                    'password' => $password,
+                ]);
+                $client->connect();
+            } catch (Throwable $e) {
+                $client = null;
+            }
+        }
+        if (!$client) {
             $error = 'IMAP-Anmeldung fehlgeschlagen.';
         } else {
             session_regenerate_id(true);
@@ -43,12 +56,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                     PDO::ATTR_EMULATE_PREPARES => false,
                 ]);
-                importMailbox($db, $mailbox, $config['imap_mailbox'], $username, $timezone);
+                importMailbox($db, $client, $config['imap_folder'], $username, $timezone);
             } catch (Throwable $e) {
                 error_log('Calendar import failed: ' . $e->getMessage());
                 $_SESSION['notice'] = 'Der E-Mail-Import ist fehlgeschlagen. Bitte später erneut anmelden.';
             } finally {
-                imap_close($mailbox);
+                $client->disconnect();
             }
             header('Location: index.php');
             exit;

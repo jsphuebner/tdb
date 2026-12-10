@@ -1,8 +1,16 @@
 <?php
 
-// Use a TLS-protected IMAP connection; see PHP's imap_open mailbox syntax.
+// IMAP settings for Webklex\PHPIMAP\ClientManager (same client as kdb);
+// username and password are supplied at login.
 return [
-    'imap_mailbox' => '{mail.example.com:993/imap/ssl}INBOX',
+    'imap' => [
+        'host' => 'mail.example.com',
+        'port' => 993,
+        'encryption' => 'tls',
+        'validate_cert' => true,
+        'protocol' => 'imap',
+    ],
+    'imap_folder' => 'INBOX',
     'db_dsn' => 'mysql:host=localhost;dbname=tdb;charset=utf8mb4',
     'db_user' => 'tdb',
     'db_password' => '',

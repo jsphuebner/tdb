@@ -5,23 +5,32 @@ Terminbestand. Alle angemeldeten Benutzer sehen dieselben Termine.
 
 ## Installation
 
-1. PHP 8.1 oder neuer mit den Erweiterungen `imap`, `pdo_mysql` und `mbstring`
-   sowie einen MySQL-Server installieren. Einen Webserver mit PHP-Unterstützung
-   und HTTPS einrichten (bei PHP 8.4 muss die IMAP-Erweiterung separat
-   installiert werden).
-2. Eine leere MySQL-Datenbank und einen dafür berechtigten Benutzer anlegen.
+1. PHP 8.1 oder neuer mit den Erweiterungen `pdo_mysql`, `mbstring`, `iconv`,
+   `json` und `openssl` sowie [Composer](https://getcomposer.org) und einen
+   MySQL-Server installieren. Einen Webserver mit PHP-Unterstützung und HTTPS
+   einrichten. Die PHP-Erweiterung `imap` wird nicht benötigt.
+2. Im Projektverzeichnis die Abhängigkeiten installieren. Das ist derselbe
+   IMAP-Client wie in kdb ([webklex/php-imap](https://github.com/Webklex/php-imap) ^6.0):
+
+   ```sh
+   composer install --no-dev
+   ```
+
+   Das Verzeichnis `vendor/` wird nicht eingecheckt und muss auf jedem Server
+   per `composer install` erzeugt werden. Updates: `composer update`.
+3. Eine leere MySQL-Datenbank und einen dafür berechtigten Benutzer anlegen.
    Das Schema importieren:
 
    ```sh
    mysql -u tdb -p tdb < tdb.sql
    ```
 
-3. In `config.inc.php` den MySQL-DSN, Benutzer und Passwort, die Zeitzone
-   (IANA-Zeitzonenname) und das IMAP-Postfach einstellen. Beispiel:
-   `{mail.example.com:993/imap/ssl}INBOX`. TLS und Zertifikatsprüfung für
+4. In `config.inc.php` den MySQL-DSN, Benutzer und Passwort, die Zeitzone
+   (IANA-Zeitzonenname) sowie den IMAP-Server (`imap`: Host, Port,
+   Verschlüsselung) und den Ordner (`imap_folder`, Standard `INBOX`) einstellen. TLS und Zertifikatsprüfung für
    IMAP eingeschaltet lassen. Zugangsdaten nicht in die Versionsverwaltung
    einchecken; die Konfiguration auf dem Server vor unbefugtem Zugriff schützen.
-4. Das Projekt auf dem Webserver bereitstellen und `index.php` über HTTPS
+5. Das Projekt auf dem Webserver bereitstellen und `index.php` über HTTPS
    öffnen. Mit dem persönlichen IMAP-Benutzernamen und -Passwort anmelden.
    Das Passwort wird nicht in der Sitzung gespeichert. PHP benötigt ein
    beschreibbares Sitzungsverzeichnis.
