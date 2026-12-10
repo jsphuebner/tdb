@@ -1,5 +1,7 @@
 <?php
 
+use Webklex\PHPIMAP\IMAP;
+
 function calendarParts($message): array
 {
     $result = [];
@@ -42,16 +44,18 @@ function importMailbox(PDO $db, $client, string $folderPath, string $username, D
         if ($lastUid >= $maxUid) {
             return;
         }
-        $messages = $folder->query()->whereUid(($lastUid + 1) . ':' . $maxUid)->leaveUnread()->get();
-        $uids = [];
-        foreach ($messages as $message) {
-            $uids[(int) $message->getUid()] = $message;
-        }
-        ksort($uids, SORT_NUMERIC);
-        foreach ($uids as $uid => $message) {
+        $query = $folder->query()->leaveUnread();
+        // Webklex quotes non-numeric search values ("UID "5:9"" is rejected by servers),
+        // so the UID range search goes through the protocol directly.
+        $uids = $client->getConnection()
+            ->search(['UID ' . ($lastUid + 1) . ':' . $maxUid], IMAP::ST_UID)->validatedData();
+        $uids = array_map('intval', $uids);
+        sort($uids, SORT_NUMERIC);
+        foreach ($uids as $uid) {
             if ($uid <= $lastUid || $uid > $maxUid) {
                 continue;
             }
+            $message = $query->getMessageByUid($uid);
             $events = [];
             foreach (calendarParts($message) as $content) {
                 $events = array_merge($events, parseCalendar($content, $timezone));
