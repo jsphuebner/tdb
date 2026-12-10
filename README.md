@@ -5,7 +5,7 @@ Terminbestand. Alle angemeldeten Benutzer sehen dieselben Termine.
 
 ## Installation
 
-1. PHP 8.1 oder neuer mit den Erweiterungen `pdo_mysql`, `mbstring`, `iconv`,
+1. PHP 8.2 oder neuer mit den Erweiterungen `pdo_mysql`, `mbstring`, `iconv`,
    `json` und `openssl` sowie [Composer](https://getcomposer.org) und einen
    MySQL-Server installieren. Einen Webserver mit PHP-Unterstützung und HTTPS
    einrichten. Die PHP-Erweiterung `imap` wird nicht benötigt.
